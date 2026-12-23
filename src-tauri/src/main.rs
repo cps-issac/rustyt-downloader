@@ -469,11 +469,13 @@ fn main() {
             // Windows returns \\?\ paths, which other programs trip over.
             let simple = |p: PathBuf| dunce::simplified(&p).to_path_buf();
             let data = simple(app.path().app_data_dir()?);
-            let engine = Engine::new(
-                simple(app.path().resource_dir()?.join("engine")),
-                &data,
-                std::env::current_exe()?,
-            );
+            let exe = std::env::current_exe()?;
+            // Tauri does not look beside a program started through a link.
+            let resources = match exe.canonicalize()?.parent().and_then(Path::parent) {
+                Some(contents) if cfg!(target_os = "macos") => contents.join("Resources"),
+                _ => app.path().resource_dir()?,
+            };
+            let engine = Engine::new(simple(resources.join("engine")), &data, exe);
             let samples = data.join("samples");
             let _ = std::fs::remove_dir_all(&samples);
             engine.clean_up();

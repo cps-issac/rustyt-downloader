@@ -48,7 +48,8 @@ def install(triple: str) -> tuple[Path, list[list]]:
     subprocess.run(["cp", "-R", folder / app.name, app], check=True)
     subprocess.run(["hdiutil", "detach", "-quiet", folder], check=True)
     exe = app / "Contents/MacOS/rustyt-downloader"
-    return exe, [[exe]]
+    # Without the question about windows after an earlier crash.
+    return exe, [[exe, "-ApplePersistenceIgnoreState", "YES"]]
 
 
 def data_folder() -> Path:
