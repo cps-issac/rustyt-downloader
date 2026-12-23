@@ -1,0 +1,64 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15, target: aarch64-apple-darwin }
+          - { os: macos-15-intel, target: x86_64-apple-darwin }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+          # The oldest one, so that the result runs on everything newer.
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      RUSTYT_ENGINE: ${{ github.workspace }}/build/engine-${{ matrix.target }}
+      RUSTYT_MODELS: ${{ github.workspace }}/build/models
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: Swatinem/rust-cache@v2
+        with: { workspaces: "src-tauri" }
+      - name: Libraries for the window
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev patchelf file xvfb xdotool imagemagick \
+            gstreamer1.0-plugins-good dbus-x11
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build:ui
+      - run: rustup target add ${{ matrix.target }}
+      - run: python scripts/prepare.py ${{ matrix.target }}
+      - name: Tests, with real downloads and a real model
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+      - run: python scripts/build.py ${{ matrix.target }}
+      - name: Needs nothing a clean computer lacks
+        run: python scripts/check_portable.py ${{ matrix.target }}
+      - name: Install it and use it
+        run: python scripts/smoke.py ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures-${{ matrix.target }}
+          path: build/smoke/*.png
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error

@@ -1,0 +1,117 @@
+/* The only file with raw values. Components use these names and nothing else;
+   scripts/check-tokens.mjs fails the build otherwise. */
+:root {
+  color-scheme: light;
+
+  /* Surfaces, from back to front */
+  --surface-side: #eceff1;
+  --surface-main: #fcfdfd;
+  --surface-raised: #ffffff;
+  --surface-segment: #ffffff;
+  --fill-hover: rgb(20 32 38 / 0.055);
+  --fill-pressed: rgb(20 32 38 / 0.1);
+  --fill-image: #dbe1e4;
+  --scrim: rgb(14 20 23 / 0.38);
+  --line: rgb(20 32 38 / 0.11);
+  --line-strong: rgb(20 32 38 / 0.2);
+
+  /* Text */
+  --text: #162025;
+  --text-soft: #57666e;
+  --text-accent: #a53b17;
+  --text-danger: #b3261e;
+
+  /* Rust, the one accent: the main action, the selection, progress */
+  --accent: #ae401a;
+  --accent-hover: #963413;
+  --accent-soft: rgb(174 64 26 / 0.1);
+  --on-accent: #ffffff;
+  --success: #1c7a55;
+
+  --shadow-sheet: 0 24px 64px rgb(14 20 23 / 0.28), 0 2px 8px rgb(14 20 23 / 0.12);
+  --shadow-segment: 0 1px 2px rgb(14 20 23 / 0.16);
+
+  /* Space: multiples of 4 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Corners: a control, the 4px frame around one, and sheets */
+  --radius-check: 4px;
+  --radius-control: 8px;
+  --radius-segment: 12px;
+  --radius-surface: 16px;
+  --radius-round: 999px;
+
+  /* Control heights */
+  --control: 32px;
+  --control-large: 40px;
+  --row: 36px;
+  --row-tall: 40px;
+  --row-double: 48px;
+
+  /* Icons: one size, one weight */
+  --icon: 16px;
+  --icon-stroke: 1.75;
+  --mark: 8px;
+
+  /* Type: three sizes, two weights */
+  --font: -apple-system, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --text-s: 12px;
+  --text-m: 13px;
+  --text-l: 15px;
+  --leading: 1.4;
+  --regular: 400;
+  --strong: 600;
+
+  /* Layout */
+  --side: 208px;
+  --bar: 64px;
+  --traffic-lights: 64px;
+  --sheet: 560px;
+  --sheet-small: 400px;
+  --thumb: 80px;
+  --thumb-large: 144px;
+  --col-format: 88px;
+  --col-size: 64px;
+  --col-meter: 72px;
+  --col-folder: 112px;
+  --col-actions: 104px;
+  --col-score: 136px;
+  --col-time: 56px;
+  --ring-stroke: 2.5px;
+
+  /* Motion */
+  --quick: 0.12s ease-out;
+  --smooth: 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  --turn: 0.9s linear infinite;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface-side: #191d20;
+    --surface-main: #202528;
+    --surface-raised: #282e32;
+    --surface-segment: #454f55;
+    --fill-hover: rgb(225 236 241 / 0.065);
+    --fill-pressed: rgb(225 236 241 / 0.12);
+    --fill-image: #343c41;
+    --scrim: rgb(6 9 11 / 0.55);
+    --line: rgb(225 236 241 / 0.1);
+    --line-strong: rgb(225 236 241 / 0.2);
+    --text: #eaeff1;
+    --text-soft: #a2b0b7;
+    --text-accent: #f39a75;
+    --text-danger: #ff9a90;
+    --accent: #c14b22;
+    --accent-hover: #ab421c;
+    --accent-soft: rgb(226 110 66 / 0.18);
+    --success: #62c79b;
+    --shadow-sheet: 0 24px 64px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(225 236 241 / 0.1);
+  }
+}
