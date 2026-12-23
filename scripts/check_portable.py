@@ -89,7 +89,7 @@ def linux(triple):
     package = sorted((ROOT / "dist").glob("*.deb"))[-1]
     # In Debian 12 and Ubuntu 22.04 or later, beside what the package depends on.
     system = re.compile(r"^(ld-linux-x86-64|lib(c|m|dl|rt|pthread|mvec|resolv|util|stdc\+\+|gcc_s|z|gtk-3|gdk-3|cairo|cairo-gobject|gdk_pixbuf-2\.0|"
-                        r"glib-2\.0|gobject-2\.0|gio-2\.0|soup-3\.0|webkit2gtk-4\.1|javascriptcoregtk-4\.1|dbus-1|atk-1\.0|pango-1\.0|pangocairo-1\.0))\.so")
+                        r"glib-2\.0|gobject-2\.0|gio-2\.0|soup-3\.0|webkit2gtk-4\.1|javascriptcoregtk-4\.1|gstreamer-1\.0|gstbase-1\.0|dbus-1|atk-1\.0|pango-1\.0|pangocairo-1\.0))\.so")
     problems, newest, count = [], (0,), 0
     with tempfile.TemporaryDirectory() as folder:
         subprocess.run(["dpkg-deb", "-x", package, folder], check=True)
