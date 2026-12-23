@@ -132,7 +132,7 @@
       <label><input class="unseen" type="radio" checked={stems === 'four'} onchange={() => pickStems('four')} />Vocals, drums, bass, other</label>
     </div>
 
-    <div class="titles soft" aria-hidden="true"><span class="grow">Model</span><span class="score">Clean vocals</span><span class="time">Time</span><span class="size">Download</span></div>
+    <div class="titles soft" aria-hidden="true"><span class="grow">Model</span><span class="score">Clean vocals</span><span class="time">{models.some((m) => m.speed) ? 'Time' : ''}</span><span class="size">Download</span></div>
     {#each models as m (m.model)}
       <label class="option">
         <input type="radio" name="model" value={m.model} bind:group={picked} />

@@ -14,7 +14,7 @@ Linux, written in Rust (Tauri) with a Svelte interface.
 | Ubuntu 22.04, Debian 12 or later | `linux.deb` |
 | Other Linux, 64-bit Intel or AMD | `linux.AppImage` |
 
-Every run of the build workflow under Actions keeps these files as artifacts.
+Get them from [Releases](https://github.com/cps-issac/rustyt-downloader/releases/latest).
 
 The installers are not signed with a paid developer certificate, so the first
 start needs one extra step:

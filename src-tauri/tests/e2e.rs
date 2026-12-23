@@ -502,9 +502,9 @@ fn takes_a_song_apart() {
             .args(["-f", "s16le", "-ac", "2", "-ar", "44100", "-"])
             .output()
             .unwrap();
-        let pairs = out.stdout.chunks_exact(2);
+        let pairs = out.stdout.as_chunks::<2>().0.iter();
         pairs
-            .map(|b| i16::from_le_bytes([b[0], b[1]]) as i32)
+            .map(|b| i16::from_le_bytes(*b) as i32)
             .collect::<Vec<_>>()
     };
     let whole = samples(&song.file.unwrap());

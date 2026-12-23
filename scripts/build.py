@@ -12,6 +12,7 @@ import platform
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import prepare
 
@@ -23,6 +24,27 @@ KINDS = {
     "x86_64-pc-windows-msvc": {"nsis": "windows-setup.exe"},
     "x86_64-unknown-linux-gnu": {"deb": "linux.deb", "appimage": "linux.AppImage"},
 }
+
+
+def appimage(triple: str, out, env: dict):
+    """The tool that makes these rewrites every library it finds. So it gets the
+    app without its engine, which goes in unchanged afterwards."""
+    config = ROOT / "build" / f"tauri-{triple}-appimage.json"
+    config.write_text(json.dumps({"bundle": {
+        "resources": {"../notices/": "notices/"},
+        # Otherwise there is no sound where these are not installed.
+        "linux": {"appimage": {"bundleMediaFramework": True}},
+    }}))
+    subprocess.run([shutil.which("npx"), "tauri", "bundle", "-v", "--target", triple, "--bundles", "appimage",
+                    "--config", config], cwd=ROOT, env=env, check=True)
+    image = next((out / "appimage").glob("*.AppImage"))
+    folder = next((out / "appimage").glob("*.AppDir"))
+    notices = next((folder / "usr/lib").glob("*/notices"))
+    shutil.copytree(ROOT / "build" / f"engine-{triple}", notices.parent / "engine", symlinks=True)
+    image.unlink()
+    tool = next((Path.home() / ".cache/tauri").glob("linuxdeploy-plugin-appimage*.AppImage"))
+    subprocess.run([tool, "--appdir", folder], cwd=image.parent, check=True,
+                   env={**env, "APPIMAGE_EXTRACT_AND_RUN": "1", "ARCH": "x86_64", "OUTPUT": image.name, "LDAI_OUTPUT": image.name})
 
 
 def main(triple: str):
@@ -38,12 +60,14 @@ def main(triple: str):
     }))
     out = target / triple / "release/bundle"
     shutil.rmtree(out, ignore_errors=True)
-    cmd = [shutil.which("npx"), "tauri", "build", "--target", triple, "--bundles", ",".join(kinds), "--config", config]
+    cmd = [shutil.which("npx"), "tauri", "build", "--target", triple, "--bundles", next(iter(kinds)), "--config", config]
     if windows and platform.system() != "Windows":
         cmd += ["--runner", "cargo-xwin"]
     # CI: lay the disk image out without scripting Finder.
     env = {**os.environ, "CARGO_TARGET_DIR": str(target), "CI": "true"}
     subprocess.run(cmd, cwd=ROOT, env=env, check=True)
+    if "appimage" in kinds:
+        appimage(triple, out, env)
 
     version = json.loads(subprocess.check_output(
         ["cargo", "metadata", "--no-deps", "--format-version", "1"], cwd=ROOT / "src-tauri"))["packages"][0]["version"]
