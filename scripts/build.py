@@ -12,7 +12,6 @@ import platform
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 
 import prepare
 
@@ -42,7 +41,7 @@ def appimage(triple: str, out, env: dict):
     notices = next((folder / "usr/lib").glob("*/notices"))
     shutil.copytree(ROOT / "build" / f"engine-{triple}", notices.parent / "engine", symlinks=True)
     image.unlink()
-    tool = next((Path.home() / ".cache/tauri").glob("linuxdeploy-plugin-appimage*.AppImage"))
+    tool = next((out / "appimage/tools").glob("linuxdeploy-plugin-appimage*.AppImage"))
     subprocess.run([tool, "--appdir", folder], cwd=image.parent, check=True,
                    env={**env, "APPIMAGE_EXTRACT_AND_RUN": "1", "ARCH": "x86_64", "OUTPUT": image.name, "LDAI_OUTPUT": image.name})
 
