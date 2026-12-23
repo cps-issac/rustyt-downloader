@@ -480,7 +480,12 @@ fn main() {
             let _ = std::fs::remove_dir_all(&samples);
             engine.clean_up();
             let settings_file = data.join("settings.json");
-            let downloads = app.path().download_dir()?.join("RustYT");
+            // Linux without desktop folders set up does not name one.
+            let downloads = app
+                .path()
+                .download_dir()
+                .or_else(|_| app.path().home_dir().map(|h| h.join("Downloads")))?
+                .join("RustYT");
             let settings = Settings::load(&settings_file, downloads);
 
             let (news, inbox) = mpsc::channel();

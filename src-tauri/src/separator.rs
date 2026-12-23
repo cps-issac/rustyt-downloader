@@ -631,7 +631,11 @@ impl<R: Read> Source<R> {
             .take(frames as u64 * 8)
             .read_to_end(&mut bytes)?;
         let value = |b: &[u8]| f32::from_le_bytes([b[0], b[1], b[2], b[3]]);
-        let new = bytes.as_chunks::<8>().0.iter().map(|b| [value(b), value(&b[4..])]);
+        let new = bytes
+            .as_chunks::<8>()
+            .0
+            .iter()
+            .map(|b| [value(b), value(&b[4..])]);
         let before = self.queue.len();
         self.queue.extend(new);
         let got = self.queue.len() - before;
